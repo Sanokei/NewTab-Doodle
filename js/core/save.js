@@ -1,10 +1,15 @@
 // Persistence adapter (view/runtime layer — do not import in node tests).
-// Uses chrome.storage.local in the extension, falls back to localStorage, then in-memory.
+// Priority: Tampermonkey GM storage (userscript build) → chrome.storage.local (extension)
+// → localStorage → in-memory.
 import { defaultState, migrate } from './state.js';
 
 const KEY = 'kino.farm.save.v1';
 const memStore = {};
 
+// Tampermonkey/Greasemonkey userscript storage (present only in the .user.js build).
+function hasGM() {
+	return typeof GM_setValue === 'function' && typeof GM_getValue === 'function';
+}
 function hasChrome() {
 	return typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local;
 }
@@ -22,7 +27,13 @@ export function nowMs() {
 
 function loadRaw() {
 	return new Promise((resolve) => {
-		if (hasChrome()) {
+		if (hasGM()) {
+			try {
+				resolve(GM_getValue(KEY, null));
+			} catch {
+				resolve(null);
+			}
+		} else if (hasChrome()) {
 			chrome.storage.local.get(KEY, (res) => {
 				if (chrome.runtime && chrome.runtime.lastError) return resolve(null);
 				resolve(res ? res[KEY] ?? null : null);
@@ -42,7 +53,14 @@ function loadRaw() {
 
 function saveRaw(data) {
 	return new Promise((resolve) => {
-		if (hasChrome()) {
+		if (hasGM()) {
+			try {
+				GM_setValue(KEY, data);
+			} catch {
+				/* ignore */
+			}
+			resolve();
+		} else if (hasChrome()) {
 			chrome.storage.local.set({ [KEY]: data }, () => resolve());
 		} else if (hasLocalStorage()) {
 			try {

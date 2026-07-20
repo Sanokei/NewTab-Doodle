@@ -5,6 +5,8 @@
   "version": "0.2.0",
   "description": "KAPLAY-based new-tab farming game (Chrome MV3 extension)",
   "scripts": {
-    "test": "node --test"
+    "test": "node --test",
+    "build:bundle": "bun build js/main.js --outfile dist/farm.bundle.js --format=iife --target=browser",
+    "dist": "npm run build:bundle && node scripts/build-dist.mjs"
   }
 }
