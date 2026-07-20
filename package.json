@@ -1,0 +1,10 @@
+{
+  "name": "newtab-farm",
+  "private": true,
+  "type": "module",
+  "version": "0.2.0",
+  "description": "KAPLAY-based new-tab farming game (Chrome MV3 extension)",
+  "scripts": {
+    "test": "node --test"
+  }
+}
